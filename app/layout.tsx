@@ -4,6 +4,7 @@ import "./globals.css";
 import Starfield from "@/components/Starfield";
 import ScrollProgress from "@/components/ScrollProgress";
 import ScrollReveal from "@/components/ScrollReveal";
+import CookieNotice from "@/components/CookieNotice";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS } from "@/lib/site";
 
 const display = Space_Grotesk({
@@ -124,6 +125,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <ScrollProgress />
                 <ScrollReveal />
                 {children}
+                <CookieNotice />
             </body>
         </html>
     );

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import ArionLogo from "@/components/ArionLogo";
 
 const LINKS = [
     { href: "/#how", label: "Как работает" },
@@ -33,8 +34,8 @@ export default function SiteNav() {
         <header className="site-head">
             <div className="wrap">
                 <nav className={open ? "open" : ""} aria-label="Основная навигация">
-                    <Link href="/" className="logo" onClick={() => setOpen(false)}>
-                        ARION
+                    <Link href="/" className="logo logo-mark" aria-label="ArionVPN — на главную" onClick={() => setOpen(false)}>
+                        <ArionLogo />
                     </Link>
                     <div className="nav-links" id="menu">
                         {LINKS.map(l => (

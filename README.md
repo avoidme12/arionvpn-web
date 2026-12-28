@@ -12,7 +12,8 @@
 - Личный кабинет: статус подписки, ссылка подписки и QR-код, Happ-подключение,
   устройства и сброс, промокоды и рефералы, тикеты поддержки, продление
 - Страница подключения Happ (QR, копирование ссылки, `happ://add/...`)
-- Страницы: `/pricing`, `/faq`, `/connect`, `/login`, `/dashboard`, `/privacy`, `/terms`, 404
+- Страницы: `/pricing`, `/faq`, `/connect`, `/login`, `/dashboard`, `/privacy`, `/consent`, `/cookies`, `/terms`, `/requisites`, 404
+- Документы по персональным данным: Политика обработки ПД, Согласие на обработку ПД, Политика cookie; баннер cookie и галочка согласия в формах
 - SEO: метаданные, canonical, Open Graph, Twitter Card, `og-image.png`,
   JSON-LD (Organization, WebSite, SoftwareApplication, OfferCatalog, FAQPage),
   `robots.txt`, `sitemap.xml`, `manifest.webmanifest`

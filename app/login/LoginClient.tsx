@@ -30,6 +30,10 @@ export default function LoginClient() {
     });
     const [devCode, setDevCode] = useState("");
     const [codeSent, setCodeSent] = useState(false);
+    const [regCodeSent, setRegCodeSent] = useState(false);
+    const [regEmailVerified, setRegEmailVerified] = useState(false);
+    const [emailToken, setEmailToken] = useState("");
+    const [agree, setAgree] = useState(false);
 
     useEffect(() => {
         const m = new URLSearchParams(window.location.search).get("mode");
@@ -38,6 +42,14 @@ export default function LoginClient() {
 
     const setField = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
         setForm(f => ({ ...f, [key]: e.target.value }));
+    };
+
+    const setEmailField = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setForm(f => ({ ...f, email: e.target.value, code: "" }));
+        setCodeSent(false);
+        setRegCodeSent(false);
+        setRegEmailVerified(false);
+        setEmailToken("");
     };
 
     const targetAfterAuth = () => {
@@ -63,6 +75,9 @@ export default function LoginClient() {
         setMessage("");
         setDevCode("");
         setCodeSent(false);
+        setRegCodeSent(false);
+        setRegEmailVerified(false);
+        setEmailToken("");
     };
 
     const postJson = async (url: string, body: Record<string, unknown>) => {
@@ -101,14 +116,53 @@ export default function LoginClient() {
 
     const submitRegister = (e: React.FormEvent) => {
         e.preventDefault();
+        if (!agree) {
+            setError("Необходимо принять условия Оферты и дать согласие на обработку персональных данных");
+            return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+            setError("Введите корректный email");
+            return;
+        }
+        if (!emailToken) {
+            setError("Подтвердите email кодом из письма");
+            return;
+        }
         run(async () => {
             const data = await postJson("/api/web/register", {
                 username: form.username,
-                email: form.email || undefined,
+                email: form.email.trim(),
+                emailToken,
                 password: form.password,
                 promo: form.promo || undefined
             });
             finishAuth(data.user);
+        });
+    };
+
+    const sendRegisterCode = () => {
+        run(async () => {
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) throw new Error("Введите корректный email");
+            await postJson("/api/web/email/send-code", { email: form.email.trim() });
+            setRegCodeSent(true);
+            setRegEmailVerified(false);
+            setEmailToken("");
+            setMessage("Код отправлен на почту. Письмо может прийти в течение минуты.");
+        });
+    };
+
+    const verifyRegisterCode = () => {
+        run(async () => {
+            const code = form.code.trim();
+            if (!/^\d{6}$/.test(code)) throw new Error("Введите 6-значный код из письма");
+            const data = await postJson("/api/web/email/verify-code", { email: form.email.trim(), code, purpose: "register" });
+            if (data.emailToken) {
+                setEmailToken(String(data.emailToken));
+                setRegEmailVerified(true);
+                setMessage("Email подтверждён. Завершите регистрацию.");
+            } else if (data.login) {
+                finishAuth(data.user);
+            }
         });
     };
 
@@ -141,6 +195,11 @@ export default function LoginClient() {
             if (data.login) {
                 finishAuth(data.user);
             } else {
+                if (data.emailToken) {
+                    setEmailToken(String(data.emailToken));
+                    setRegEmailVerified(true);
+                    setRegCodeSent(false);
+                }
                 setMessage("Email подтверждён. Аккаунт с таким адресом ещё не создан — завершите регистрацию.");
                 setMode("register");
             }
@@ -226,9 +285,26 @@ export default function LoginClient() {
                             <input className="input" id="reg-username" autoComplete="username" value={form.username} onChange={setField("username")} minLength={3} maxLength={32} required placeholder="3–32 символа: латиница, цифры, _ . -" />
                         </div>
                         <div className="field">
-                            <label className="label" htmlFor="reg-email">Email (необязательно)</label>
-                            <input className="input" id="reg-email" type="email" autoComplete="email" value={form.email} onChange={setField("email")} placeholder="Нужен для входа по коду" />
+                            <label className="label" htmlFor="reg-email">Email</label>
+                            <div className="email-row">
+                                <input className="input" id="reg-email" type="email" autoComplete="email" value={form.email} onChange={setEmailField} required placeholder="На него придёт код подтверждения" />
+                                <button type="button" className="btn sm" onClick={sendRegisterCode} disabled={loading || regEmailVerified || !form.email.trim()}>
+                                    {regCodeSent ? "Отправить ещё" : "Получить код"}
+                                </button>
+                            </div>
                         </div>
+                        {regCodeSent && !regEmailVerified && (
+                            <div className="field">
+                                <label className="label" htmlFor="reg-email-code">Код из письма</label>
+                                <div className="email-row">
+                                    <input className="input mono" id="reg-email-code" inputMode="numeric" autoComplete="one-time-code" value={form.code} onChange={setField("code")} maxLength={6} required placeholder="000000" />
+                                    <button type="button" className="btn sm" onClick={verifyRegisterCode} disabled={loading || form.code.trim().length < 6}>
+                                        Подтвердить
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                        {regEmailVerified ? <p className="email-verified">✓ Email подтверждён</p> : null}
                         <div className="field">
                             <label className="label" htmlFor="reg-password">Пароль</label>
                             <input className="input" id="reg-password" type="password" autoComplete="new-password" value={form.password} onChange={setField("password")} minLength={8} required placeholder="Минимум 8 символов" />
@@ -237,7 +313,23 @@ export default function LoginClient() {
                             <label className="label" htmlFor="reg-promo">Промокод или реферальный код (необязательно)</label>
                             <input className="input" id="reg-promo" value={form.promo} onChange={setField("promo")} placeholder="ARION-XXXXXX" />
                         </div>
-                        <button className="btn block" type="submit" disabled={loading}>
+                        <div className="consent">
+                            <input
+                                id="reg-consent"
+                                type="checkbox"
+                                checked={agree}
+                                onChange={e => setAgree(e.target.checked)}
+                                required
+                            />
+                            <label htmlFor="reg-consent">
+                                Я принимаю условия{" "}
+                                <Link href="/terms" target="_blank" rel="noopener noreferrer">Оферты</Link>, а также даю{" "}
+                                <Link href="/consent" target="_blank" rel="noopener noreferrer">согласие</Link> на обработку
+                                персональных данных на условиях{" "}
+                                <Link href="/privacy" target="_blank" rel="noopener noreferrer">Политики обработки персональных данных</Link>
+                            </label>
+                        </div>
+                        <button className="btn block" type="submit" disabled={loading || !agree}>
                             {loading ? "Создаём аккаунт…" : "Зарегистрироваться"}
                         </button>
                         <div className="auth-alt">
@@ -267,6 +359,11 @@ export default function LoginClient() {
                         <button className="btn block" type="submit" disabled={loading}>
                             {loading ? "Привязываем…" : "Привязать аккаунт"}
                         </button>
+                        <p className="form-note">
+                            Нажимая на кнопку «Привязать аккаунт», я принимаю условия{" "}
+                            <Link href="/terms">Оферты</Link> и даю согласие на обработку персональных данных на условиях{" "}
+                            <Link href="/privacy">Политики обработки персональных данных</Link>.
+                        </p>
                         <div className="auth-alt">
                             <span>Вернуться ко <button type="button" className="link-muted" style={{ background: "none", border: 0, padding: 0, boxShadow: "none", cursor: "pointer" }} onClick={() => switchMode("login")}>входу</button></span>
                             <Link href="/dashboard" className="link-muted">Личный кабинет</Link>
@@ -280,7 +377,7 @@ export default function LoginClient() {
                         <p className="sub">Отправим 6-значный код на email, привязанный к аккаунту.</p>
                         <div className="field">
                             <label className="label" htmlFor="email-login">Email</label>
-                            <input className="input" id="email-login" type="email" autoComplete="email" value={form.email} onChange={setField("email")} required />
+                            <input className="input" id="email-login" type="email" autoComplete="email" value={form.email} onChange={setEmailField} required />
                         </div>
                         {!codeSent ? (
                             <button className="btn block" type="button" onClick={sendEmailCode} disabled={loading}>
@@ -303,6 +400,10 @@ export default function LoginClient() {
                                 </div>
                             </>
                         )}
+                        <p className="form-note">
+                            Нажимая на кнопку «Отправить код», я даю согласие на обработку персональных данных на условиях{" "}
+                            <Link href="/privacy">Политики обработки персональных данных</Link>.
+                        </p>
                         <div className="auth-alt">
                             <button type="button" className="link-muted" style={{ background: "none", border: 0, padding: 0, boxShadow: "none", cursor: "pointer" }} onClick={() => switchMode("login")}>
                                 ← Вернуться ко входу по паролю

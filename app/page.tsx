@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
+import ArionLogo from "@/components/ArionLogo";
 import Globe from "@/components/Globe";
 import Compare from "@/components/Compare";
 import Pricing from "@/components/Pricing";
@@ -84,9 +85,7 @@ export default async function HomePage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
 
             <div id="intro" aria-hidden="true">
-                <svg viewBox="0 0 64 64">
-                    <path d="M32 10 52 54H41L32 31 23 54H12Z" />
-                </svg>
+                <ArionLogo decorative />
             </div>
 
             <SiteNav />

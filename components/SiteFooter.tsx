@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ArionLogo from "@/components/ArionLogo";
 import { BOT_USERNAME } from "@/lib/site";
 
 export default function SiteFooter() {
@@ -8,7 +9,9 @@ export default function SiteFooter() {
             <footer className="ft">
                 <div className="ftg">
                     <div>
-                        <div className="logo">ARION</div>
+                        <div className="logo logo-mark">
+                            <ArionLogo />
+                        </div>
                         <p>Уйдите в тень. Интернет останется.</p>
                         <p className="footer-bot">VPN на протоколах VLESS + Reality, gRPC, XHTTP и Hysteria2.</p>
                     </div>
@@ -32,12 +35,21 @@ export default function SiteFooter() {
                     </div>
                     <div>
                         <h4>Документы</h4>
-                        <Link href="/privacy">Политика конфиденциальности</Link>
-                        <Link href="/terms">Пользовательское соглашение</Link>
+                        <Link href="/privacy">Политика обработки персональных данных</Link>
+                        <Link href="/consent">Согласие на обработку персональных данных</Link>
+                        <Link href="/cookies">Политика использования cookie</Link>
+                        <Link href="/terms">Пользовательское соглашение (Оферта)</Link>
+                        <Link href="/requisites">Реквизиты и условия оплаты</Link>
                     </div>
                 </div>
                 <div className="ftb">
-                    <span>© {year} ArionVPN. Все права защищены.</span>
+                    <div>
+                        <span>© {year} ArionVPN. Все права защищены.</span>
+                        <p className="ft-legal">
+                            Самозанятый, плательщик налога на профессиональный доход Захаров Дмитрий Семёнович · ИНН 272101019241 ·{" "}
+                            <a href="mailto:avoidme12@yandex.ru">avoidme12@yandex.ru</a>
+                        </p>
+                    </div>
                     <a className="up" href="#top">
                         Наверх ↑
                     </a>

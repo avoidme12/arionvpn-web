@@ -7,6 +7,7 @@ import QRCode from "qrcode";
 
 import type { PlansData } from "@/lib/plans";
 import { FALLBACK_PLANS } from "@/lib/plans";
+import ArionLogo from "@/components/ArionLogo";
 
 type Device = { name: string; platform: string; updatedAt: string | null };
 
@@ -432,7 +433,9 @@ export default function DashboardClient() {
             <div className="wrap">
                 <header className="dash-head">
                     <div className="dash-user">
-                        <Link href="/" className="logo" style={{ textDecoration: "none" }}>ARION</Link>
+                        <Link href="/" className="logo logo-mark" aria-label="ArionVPN — на главную" style={{ textDecoration: "none" }}>
+                            <ArionLogo />
+                        </Link>
                         <div className="avatar" aria-hidden="true">{initial}</div>
                         <div>
                             <div style={{ font: "600 17px var(--h)" }}>{displayName}</div>
@@ -786,6 +789,10 @@ export default function DashboardClient() {
                                     {ticketBusy ? "…" : "Отправить"}
                                 </button>
                             </form>
+                            <p className="form-note">
+                                Отправляя обращение, вы даёте согласие на обработку персональных данных на условиях{" "}
+                                <Link href="/privacy">Политики обработки персональных данных</Link>.
+                            </p>
                         </section>
                     </div>
                 </div>
