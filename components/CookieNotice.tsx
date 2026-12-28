@@ -30,8 +30,8 @@ export default function CookieNotice() {
     return (
         <div className="cookie-note" role="region" aria-label="Уведомление об использовании файлов cookie">
             <p>
-                Мы используем файлы cookie, чтобы улучшить работу сайта. Подробнее — в{" "}
-                <Link href="/cookies">Политике использования cookie</Link>.
+                Мы используем cookie.{" "}
+                <Link href="/cookies">Как это работает</Link>.
             </p>
             <button type="button" className="btn sm" onClick={dismiss}>
                 Понятно

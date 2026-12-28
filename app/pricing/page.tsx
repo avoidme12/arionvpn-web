@@ -12,8 +12,12 @@ export const metadata: Metadata = {
     alternates: { canonical: "/pricing" }
 };
 
-export default async function PricingPage() {
+export default async function PricingPage({ searchParams }: {searchParams: Promise<{plan?: string; devices?: string}>}) {
+    const {plan,devices} = await searchParams;
     const plans = await getPlansServer();
+    const selected = Object.values(plans.plans).find(item => item.id === plan);
+    const count = Number(devices);
+    const requested = selected && Number.isInteger(count) && count > 0 && count <= selected.devices ? count : undefined;
     const offers = Object.values(plans.plans).map(p => ({
         "@type": "Offer",
         name: p.label,
@@ -36,15 +40,7 @@ export default async function PricingPage() {
             <SiteNav />
             <main id="top">
                 <div className="wrap">
-                    <div className="page-hero">
-                        <div className="eyebrow">ТАРИФЫ</div>
-                        <h1>Один VPN — до 6 устройств</h1>
-                        <p>
-                            Выберите количество устройств и срок подписки. Чем дольше период — тем ниже цена месяца.
-                            Новым аккаунтам доступен пробный период {plans.trialDays ?? 3} дня.
-                        </p>
-                    </div>
-                    <Pricing data={plans} heading={false} />
+                    <Pricing initialPlan={selected} initialDevices={requested} data={plans} heading={false} />
                 </div>
             </main>
             <SiteFooter />

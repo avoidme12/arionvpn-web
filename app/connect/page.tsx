@@ -18,9 +18,8 @@ export default async function ConnectPage({ searchParams }: { searchParams: Prom
             <main id="top">
                 <div className="wrap">
                     <div className="page-hero">
-                        <div className="eyebrow">SETUP · 2 МИНУТЫ</div>
                         <h1>Подключение ArionVPN</h1>
-                        <p>Установите приложение Happ, добавьте подписку и включите соединение одной кнопкой.</p>
+                        <p>Настройка в приложении Happ займёт около двух минут.</p>
                     </div>
                     <ConnectClient subUrl={typeof u === "string" ? u : ""} />
                 </div>

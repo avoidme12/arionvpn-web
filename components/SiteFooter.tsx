@@ -10,17 +10,18 @@ export default function SiteFooter() {
                 <div className="ftg">
                     <div>
                         <div className="logo logo-mark">
-                            <ArionLogo />
+                            <ArionLogo decorative />
+                            <span>ArionVPN</span>
                         </div>
                         <p>Уйдите в тень. Интернет останется.</p>
-                        <p className="footer-bot">VPN на протоколах VLESS + Reality, gRPC, XHTTP и Hysteria2.</p>
+                        <p className="footer-bot">VLESS + Reality, gRPC, XHTTP и Hysteria2.</p>
                     </div>
                     <div>
                         <h4>Разделы</h4>
                         <Link href="/#how">Как работает</Link>
                         <Link href="/#tech">Технологии</Link>
-                        <Link href="/pricing">Тарифы</Link>
-                        <Link href="/faq">Вопросы</Link>
+                        <Link href="/#price">Тарифы</Link>
+                        <Link href="/#faq">Вопросы</Link>
                     </div>
                     <div>
                         <h4>Аккаунт</h4>

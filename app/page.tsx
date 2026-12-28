@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Link from "next/link";
+import Questions from "@/components/Questions";
+import "./landing.css";
 
 import SiteNav from "@/components/SiteNav";
 import SiteFooter from "@/components/SiteFooter";
-import ArionLogo from "@/components/ArionLogo";
+import OrbitModel from "@/components/OrbitModel";
+import Intro from "@/components/Intro";
 import Globe from "@/components/Globe";
 import Compare from "@/components/Compare";
 import Pricing from "@/components/Pricing";
@@ -17,33 +19,33 @@ export const metadata: Metadata = {
         absolute: "ArionVPN — ваш трафик остаётся вашим"
     },
     description:
-        "ArionVPN шифрует соединение и скрывает ваш IP-адрес от сайтов и владельцев Wi-Fi. Протоколы VLESS + Reality, gRPC, XHTTP и Hysteria2. Включается одной кнопкой.",
+        "ArionVPN скрывает ваш IP от сайтов и шифрует трафик в открытых сетях Wi‑Fi. Протоколы VLESS + Reality, gRPC, XHTTP и Hysteria2. После настройки VPN включается одной кнопкой.",
     alternates: { canonical: "/" }
 };
 
 const STATS = [
-    { b: "4", s: "протокола", d: ".08s" },
-    { b: "1 клик", s: "до подключения", d: ".16s" },
-    { b: "до 6", s: "устройств", d: ".24s" },
-    { b: "3 слоя", s: "защиты", d: ".32s" }
+    { b: "4", s: "режима VPN" },
+    { b: "1 клик", s: "после настройки" },
+    { b: "до 6", s: "устройств" },
+    { b: "3 слоя", s: "защиты" }
 ];
 
 const PROTOCOLS = [
     {
         b: "VLESS + Reality",
-        s: "Лёгкий протокол. Reality защищает соединение так, что оно похоже на обычное TLS-подключение к сайту."
+        s: "Для большинства сетей. Соединение выглядит как обычное подключение к сайту по TLS."
     },
     {
         b: "gRPC",
-        s: "Транспорт поверх HTTP/2: много потоков внутри одного соединения."
+        s: "Для сетей с фильтрацией. Передаёт несколько потоков через одно соединение HTTP/2."
     },
     {
         b: "XHTTP",
-        s: "Транспорт, передающий данные обычными HTTP-запросами."
+        s: "Если другие способы не работают, попробуйте передачу данных через HTTP-запросы."
     },
     {
         b: "Hysteria2",
-        s: "Работает поверх QUIC (UDP). Хорош в мобильных и нестабильных сетях с потерями."
+        s: "Для нестабильной мобильной сети с потерями пакетов. Использует QUIC поверх UDP."
     }
 ];
 
@@ -84,34 +86,32 @@ export default async function HomePage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
 
-            <div id="intro" aria-hidden="true">
-                <ArionLogo decorative />
-            </div>
-
+            <Intro />
             <SiteNav />
 
-            <main id="top">
+            <main id="top" className="landing">
                 <div className="wrap">
                     <section className="hero">
-                        <div className="ghost" aria-hidden="true">
-                            ARION
-                        </div>
                         <div className="rv">
-                            <h1>Уйдите в тень. Интернет останется.</h1>
+                            <h1>Уйдите в тень.<br /><span>Интернет останется.</span></h1>
                             <p>
-                                ArionVPN шифрует соединение и скрывает ваш IP-адрес от сайтов и владельцев Wi-Fi.
-                                Включается одной кнопкой.
+                                ArionVPN скрывает ваш IP от сайтов и шифрует трафик в открытых сетях Wi‑Fi.
+                                После настройки VPN включается одной кнопкой.
                             </p>
                             <a className="btn" href="#price">
                                 Выбрать тариф
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                                    <path d="M3 12h17m-7-7 7 7-7 7" />
+                                </svg>
                             </a>
+                            <Link className="setup-link" href="/connect">Как подключить</Link>
                         </div>
                         <Globe />
                     </section>
 
                     <section className="stats" aria-label="ArionVPN в цифрах">
                         {STATS.map(s => (
-                            <div className="stat glass sr" key={s.s} style={{ "--d": s.d } as CSSProperties}>
+                            <div className="stat" key={s.s}>
                                 <b>{s.b}</b>
                                 <span>{s.s}</span>
                             </div>
@@ -119,17 +119,8 @@ export default async function HomePage() {
                     </section>
 
                     <section id="how">
-                        <div className="ghost" aria-hidden="true">
-                            CIPHER
-                        </div>
-                        <div className="layers rv" aria-hidden="true">
-                            <div className="stack">
-                                <div style={{ "--z": "-80px" } as CSSProperties}>ваши данные</div>
-                                <div style={{ "--z": "0px" } as CSSProperties}>шифрование</div>
-                                <div style={{ "--z": "80px" } as CSSProperties}>туннель</div>
-                            </div>
-                        </div>
-                        <div className="rv sr">
+                        <OrbitModel kind="core" />
+                        <div className="rv">
                             <h2>Три слоя между вами и чужими глазами</h2>
                             <ul>
                                 <li>
@@ -151,16 +142,14 @@ export default async function HomePage() {
                     <Compare />
 
                     <section id="tech">
-                        <div className="ghost" aria-hidden="true">
-                            REALITY
+                        <div className="rv">
+                            <h2>Как выбрать способ подключения</h2>
+                            <p>Начните с VLESS + Reality. Если соединение прерывается, попробуйте другой протокол или транспорт.</p>
+                            <OrbitModel kind="satellite" />
                         </div>
-                        <div className="rv sr">
-                            <h2>На чём работает ArionVPN</h2>
-                            <p>Современные протоколы и транспорты для разных сетей и условий.</p>
-                        </div>
-                        <ul className="rv sr">
-                            {PROTOCOLS.map((p, i) => (
-                                <li key={p.b} className="sr" style={{ "--d": `${i * 0.08}s` } as CSSProperties}>
+                        <ul className="rv">
+                            {PROTOCOLS.map(p => (
+                                <li key={p.b}>
                                     <b>{p.b}</b>
                                     <span>{p.s}</span>
                                 </li>
@@ -170,30 +159,20 @@ export default async function HomePage() {
 
                     <Pricing data={plans} />
 
-                    <section className="faq" id="faq">
-                        <div className="ghost" aria-hidden="true">
-                            ASK
-                        </div>
-                        <h2 className="sr">Частые вопросы</h2>
-                        {FAQ_ITEMS.map(item => (
-                            <details className="sr" key={item.q}>
-                                <summary>{item.q}</summary>
-                                <p>{item.a}</p>
-                            </details>
-                        ))}
-                    </section>
+                    <Questions />
 
-                    <section className="cta sr">
-                        <h2>Уйдите в тень. Интернет останется.</h2>
-                        <p>Выберите тариф и включите ArionVPN одной кнопкой.</p>
-                        <a className="btn" href="#price">
-                            Выбрать тариф
-                        </a>
+                    <section className="cta">
+                        <h2>Попробуйте ArionVPN</h2>
+                        <p>Новым пользователям — {plans.trialDays ?? 3} дня на {plans.trialDeviceLimit ?? 2} устройства без привязки карты.</p>
+                        <Link className="btn" href="/login?mode=register">Создать аккаунт</Link>
                     </section>
                 </div>
             </main>
 
-            <SiteFooter />
+            <div className="lunar-footer">
+                <OrbitModel kind="horizon" />
+                <SiteFooter />
+            </div>
         </>
     );
 }

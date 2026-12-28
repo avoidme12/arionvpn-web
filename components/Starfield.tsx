@@ -2,9 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
+import { usePathname } from "next/navigation";
+
 type Star = { x: number; y: number; z: number; h: string };
 
 export default function Starfield() {
+    const home = usePathname() === "/";
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     useEffect(() => {
@@ -206,7 +209,7 @@ export default function Starfield() {
             window.removeEventListener("scroll", onScroll);
             window.removeEventListener("pointermove", onPointerMove);
         };
-    }, []);
+    }, [home]);
 
-    return <canvas ref={canvasRef} id="stars" aria-hidden="true" />;
+    return home ? null : <canvas ref={canvasRef} id="stars" aria-hidden="true" />;
 }

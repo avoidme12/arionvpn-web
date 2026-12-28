@@ -137,7 +137,8 @@ export default function DashboardClient() {
         const res = await fetch(url, { credentials: "include", ...init });
         const data = await res.json().catch(() => ({}));
         if (res.status === 401) {
-            router.replace("/login");
+            const plan = new URLSearchParams(window.location.search).get("plan");
+            router.replace(plan && /^[a-z]+_[0-9]+m$/.test(plan) ? `/login?plan=${plan}` : "/login");
             throw new Error("Требуется авторизация");
         }
         if (!res.ok) throw new Error(data.error || `Ошибка ${res.status}`);
@@ -412,9 +413,18 @@ export default function DashboardClient() {
         return (
             <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
                 <div className="card glass-card" style={{ maxWidth: 520, textAlign: "center" }}>
-                    <h3>Не удалось открыть кабинет</h3>
-                    <p className="muted" style={{ margin: "10px 0 20px" }}>{error || "Сессия недействительна"}</p>
-                    <Link className="btn" href="/login">Войти заново</Link>
+                    <h1 className="sec-title">Не удалось открыть кабинет</h1>
+                    {error ? (
+                        <>
+                            <p role="alert" style={{ margin: "10px 0 20px" }}>Не удалось получить данные с сервера. Попробуйте загрузить кабинет ещё раз.</p>
+                            <button type="button" className="btn" onClick={() => window.location.reload()}>Повторить</button>
+                        </>
+                    ) : (
+                        <>
+                            <p style={{ margin: "10px 0 20px" }}>Сессия завершена.</p>
+                            <Link className="btn" href="/login">Войти заново</Link>
+                        </>
+                    )}
                 </div>
             </div>
         );
@@ -448,12 +458,13 @@ export default function DashboardClient() {
                     </div>
                 </header>
 
+                <h1 className="dash-title">Личный кабинет</h1>
                 <div className="dash-grid">
                     <div className="dash-col">
                         <section className="card glass-card">
                             <div className="card-head">
                                 <div>
-                                    <h3>Подписка</h3>
+                                    <h2>Подписка</h2>
                                     <p className="muted" style={{ fontSize: 14 }}>Ваш доступ к ArionVPN</p>
                                 </div>
                                 <span className={`badge ${sub.active ? "ok" : "exp"}`}>
@@ -531,7 +542,7 @@ export default function DashboardClient() {
                         <section className="card glass-card" id="pay">
                             <div className="card-head">
                                 <div>
-                                    <h3>Продлить подписку</h3>
+                                    <h2>Продлить подписку</h2>
                                     <p className="muted" style={{ fontSize: 14 }}>Цена зависит от числа устройств и срока</p>
                                 </div>
                             </div>
@@ -571,7 +582,7 @@ export default function DashboardClient() {
                                             <div className="muted" style={{ fontSize: 13 }}>{plan.label}</div>
                                             <div className="mono muted" style={{ fontSize: 12 }}>{plan.days} дней · {plan.devices} устр. · {RUB(plan.perMonth)}/мес</div>
                                         </div>
-                                        <b>{RUB(plan.price)}</b>
+                                        <b><small>К оплате</small>{RUB(plan.price)}</b>
                                     </div>
                                     <div className="row-actions" style={{ marginTop: 0 }}>
                                         <button
@@ -626,7 +637,7 @@ export default function DashboardClient() {
                         <section className="card glass-card">
                             <div className="card-head">
                                 <div>
-                                    <h3>Устройства</h3>
+                                    <h2>Устройства</h2>
                                     <p className="muted" style={{ fontSize: 14 }}>{sub.deviceCount} из {sub.deviceLimit} слотов занято</p>
                                 </div>
                             </div>
@@ -652,7 +663,7 @@ export default function DashboardClient() {
                         <section className="card glass-card">
                             <div className="card-head">
                                 <div>
-                                    <h3>Промокод и рефералы</h3>
+                                    <h2>Промокод и рефералы</h2>
                                     <p className="muted" style={{ fontSize: 14 }}>Приглашайте друзей: +3 дня каждому</p>
                                 </div>
                             </div>
@@ -715,7 +726,7 @@ export default function DashboardClient() {
                         <section className="card glass-card">
                             <div className="card-head">
                                 <div>
-                                    <h3>Поддержка</h3>
+                                    <h2>Поддержка</h2>
                                     <p className="muted" style={{ fontSize: 14 }}>Ответим здесь или в Telegram</p>
                                 </div>
                             </div>

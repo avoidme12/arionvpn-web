@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { RUB, type Plan } from "@/lib/plans";
 
 type Mode = "login" | "register" | "sync" | "email";
 
@@ -12,7 +13,7 @@ function isInternalPath(value: string | null): value is string {
     return Boolean(value && value.startsWith("/") && !value.startsWith("//"));
 }
 
-export default function LoginClient() {
+export default function LoginClient({ selected, requested, trialDays, trialDevices }: {selected?: Plan; requested?: number; trialDays:number; trialDevices:number}) {
     const router = useRouter();
     const [mode, setMode] = useState<Mode>("login");
     const [loading, setLoading] = useState(false);
@@ -209,15 +210,14 @@ export default function LoginClient() {
     return (
         <div className="auth-shell">
             <div className="auth-visual rv">
-                <div className="eyebrow">ARIONVPN ACCOUNT</div>
-                <h1>Один аккаунт — все ваши устройства.</h1>
+                <h1>Личный кабинет</h1>
                 <p>
                     Управляйте подпиской, следите за устройствами, продлевайте доступ и получайте помощь —
                     в личном кабинете или в Telegram-боте.
                 </p>
                 <ul style={{ marginTop: 26 }}>
                     <li>
-                        <b>Пробный период {3} дня</b>
+                        <b>Пробный период {trialDays} дня</b>
                         <span>Для новых аккаунтов, без банковской карты.</span>
                     </li>
                     <li>
@@ -232,18 +232,27 @@ export default function LoginClient() {
             </div>
 
             <div className="auth-card glass-card">
-                <div className="auth-tabs" role="tablist" aria-label="Способ входа">
-                    <button type="button" role="tab" aria-pressed={mode === "login"} onClick={() => switchMode("login")}>
+                {selected && (
+                    <div className="order-summary">
+                        <div>
+                            <strong>{selected.tierName} · {RUB(selected.price)}</strong>
+                            <p>До {selected.devices} устройств · {selected.periodLabel}</p>
+                        </div>
+                        <Link href={`/pricing?plan=${selected.id}${requested ? "&devices="+requested : ""}`}>Изменить</Link>
+                    </div>
+                )}
+                <div className="auth-tabs" role="group" aria-label="Способ входа">
+                    <button type="button" aria-pressed={mode === "login"} onClick={() => switchMode("login")}>
                         Вход
                     </button>
-                    <button type="button" role="tab" aria-pressed={mode === "register"} onClick={() => switchMode("register")}>
+                    <button type="button" aria-pressed={mode === "register"} onClick={() => switchMode("register")}>
                         Регистрация
                     </button>
-                    <button type="button" role="tab" aria-pressed={mode === "sync"} onClick={() => switchMode("sync")}>
-                        Синхронизация
+                    <button type="button" aria-pressed={mode === "sync"} onClick={() => switchMode("sync")}>
+                        Telegram
                     </button>
-                    <button type="button" role="tab" aria-pressed={mode === "email"} onClick={() => switchMode("email")}>
-                        По коду
+                    <button type="button" aria-pressed={mode === "email"} onClick={() => switchMode("email")}>
+                        Код из письма
                     </button>
                 </div>
 
@@ -278,7 +287,7 @@ export default function LoginClient() {
                     <form onSubmit={submitRegister}>
                         <h2>Создать аккаунт</h2>
                         <p className="sub">
-                            Новым аккаунтам — {3} дня бесплатно на 2 устройства. Карта не нужна.
+                            Новым аккаунтам — {trialDays} дня бесплатно на {trialDevices} устройства. Карта не нужна.
                         </p>
                         <div className="field">
                             <label className="label" htmlFor="reg-username">Логин</label>

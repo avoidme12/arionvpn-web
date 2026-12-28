@@ -1,112 +1,98 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 
-const APPS = [
-    { label: "🤖 Android (APK)", href: "https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk" },
-    { label: "🤖 Google Play", href: "https://play.google.com/store/apps/details?id=com.happproxy" },
-    { label: "🍏 iPhone / iPad", href: "https://apps.apple.com/us/app/happ-proxy-utility/id6504287215" },
-    { label: "💻 Windows", href: "https://github.com/Happ-proxy/happ-desktop/releases/latest" },
-    { label: "📺 Android TV", href: "https://play.google.com/store/apps/details?id=com.happproxy" }
+const apps = [
+    { id:"android", label:"Android · Google Play", href:"https://play.google.com/store/apps/details?id=com.happproxy" },
+    { id:"ios", label:"iPhone и iPad", href:"https://apps.apple.com/us/app/happ-proxy-utility/id6504287215" },
+    { id:"windows", label:"Windows", href:"https://github.com/Happ-proxy/happ-desktop/releases/latest" },
+    { id:"tv", label:"Android TV", href:"https://play.google.com/store/apps/details?id=com.happproxy" },
+    { id:"apk", label:"Android · файл APK", href:"https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk" }
 ];
 
+function platform() {
+    const ua = navigator.userAgent;
+    if (/Android TV|GoogleTV|BRAVIA/i.test(ua)) return "tv";
+    if (/Android/i.test(ua)) return "android";
+    if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+    if (/Windows/i.test(ua)) return "windows";
+    return "";
+}
+
 export default function ConnectClient({ subUrl = "" }: { subUrl?: string }) {
-    const [qr, setQr] = useState<string | null>(null);
-    const [copied, setCopied] = useState(false);
-
+    const [device,setDevice] = useState("");
+    const [qr, setQr] = useState("");
+    const [retry,setRetry] = useState(0);
+    const [message,setMessage] = useState("");
+    const field = useRef<HTMLInputElement>(null);
+    const primary = apps.find(app => app.id === device);
+    const valid = /^https?:\/\//i.test(subUrl);
+    useEffect(() => { setDevice(platform()); }, []);
     useEffect(() => {
-        if (!subUrl || !/^https?:\/\//i.test(subUrl)) {
-            setQr(null);
-            return;
-        }
         let alive = true;
-        QRCode.toDataURL(subUrl, { width: 360, margin: 1, color: { dark: "#000000", light: "#ffffff" } })
-            .then(url => {
-                if (alive) setQr(url);
-            })
-            .catch(() => {});
-        return () => {
-            alive = false;
-        };
-    }, [subUrl]);
+        setQr("");
+        setMessage("");
+        if (valid) QRCode.toDataURL(subUrl, {width:360, margin:4})
+            .then(url=>{ if(alive) setQr(url); })
+            .catch(()=>{ if(alive) setQr("error"); });
+        return () => { alive=false; };
+    },[subUrl,valid,retry]);
 
-    const copy = async () => {
+    async function copy() {
         try {
             await navigator.clipboard.writeText(subUrl);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2500);
-        } catch (e) {
-            // ignore
+            setMessage("Ссылка скопирована.");
+        } catch {
+            field.current?.focus();
+            field.current?.select();
+            setMessage("Автоматическое копирование недоступно. Скопируйте выделенную ссылку вручную.");
         }
-    };
-
-    const valid = /^https?:\/\//i.test(subUrl);
+    }
 
     return (
-        <div className="connect-grid" style={{ paddingBottom: 80 }}>
-            <section className="card glass-card">
-                <h3>Шаг 1. Установите Happ</h3>
-                <p className="muted" style={{ fontSize: 14, marginBottom: 14 }}>
-                    Happ — бесплатный клиент, который поддерживает подписки ArionVPN на всех устройствах.
-                </p>
-                <div className="row-actions" style={{ marginTop: 0 }}>
-                    {APPS.map(a => (
-                        <a key={a.href} className="btn sm alt" href={a.href} target="_blank" rel="noopener noreferrer">
-                            {a.label}
-                        </a>
-                    ))}
-                </div>
-                <div className="divider" />
-                <div className="step">
-                    <b>Шаг 2. Добавьте подписку</b>
-                    <span>В Happ нажмите «+» → «Добавить подписку» и вставьте ссылку ниже. Или нажмите «Открыть в Happ».</span>
-                </div>
-                <div className="step">
-                    <b>Шаг 3. Подключитесь</b>
-                    <span>Выберите сервер и нажмите кнопку подключения. Готово — ваш IP скрыт.</span>
-                </div>
-                <div className="step">
-                    <b>Если что-то не работает</b>
-                    <span>Сбросьте устройства в личном кабинете и добавьте подписку заново. Не помогло — напишите в поддержку.</span>
-                </div>
+        <div className="setup">
+            <section>
+                <h2>1. Установите Happ</h2>
+                <p>Happ — бесплатное приложение, через которое вы подключаетесь к ArionVPN.</p>
+                {primary && <a className="btn" href={primary.href} target="_blank" rel="noopener noreferrer">Скачать для {primary.label}</a>}
+                <details open={!primary}>
+                    <summary>{primary ? "Другие варианты установки" : "Выберите устройство"}</summary>
+                    {apps.filter(app=>app!==primary).map(app=>
+                        <a key={app.id} href={app.href} target="_blank" rel="noopener noreferrer">{app.label}</a>
+                    )}
+                </details>
             </section>
-
-            <section className="card glass-card">
-                <h3>Ваша подписка</h3>
-                {valid ? (
-                    <>
-                        <label className="label" htmlFor="connect-sub" style={{ marginTop: 14 }}>Ссылка подписки</label>
-                        <div className="sub-link">
-                            <code id="connect-sub">{subUrl}</code>
-                            <button type="button" className="btn sm alt" onClick={copy}>
-                                {copied ? "Скопировано ✓" : "Копировать"}
-                            </button>
-                        </div>
-                        <div className="row-actions">
-                            <a className="btn sm" href={`happ://add/${subUrl}`}>Открыть в Happ</a>
-                        </div>
-                        {qr ? (
-                            <div className="qr-box" style={{ marginTop: 18 }}>
-                                <img src={qr} alt="QR-код ссылки подписки ArionVPN" width={180} height={180} />
-                            </div>
-                        ) : null}
-                        <p className="muted" style={{ fontSize: 13, marginTop: 14 }}>
-                            Никому не передавайте ссылку подписки: она даёт доступ к вашему VPN. При утечке сбросьте устройства и создайте новую ссылку в кабинете.
-                        </p>
-                    </>
-                ) : (
-                    <>
-                        <p className="muted" style={{ fontSize: 15, marginTop: 12 }}>
-                            Ссылка подписки не передана. Откройте личный кабинет или Telegram-бота — там будет ваша персональная ссылка и QR-код.
-                        </p>
-                        <div className="row-actions">
-                            <Link className="btn sm" href="/dashboard">Личный кабинет</Link>
-                            <Link className="btn sm alt" href="/login">Войти</Link>
-                        </div>
-                    </>
-                )}
+            <section>
+                <h2>{valid ? "2. Добавьте подписку" : "2. Получите ссылку подписки"}</h2>
+                {valid ? <>
+                    <p>Откройте ссылку в Happ или отсканируйте QR-код на другом устройстве. Для ручной настройки нажмите «+» в Happ и вставьте ссылку.</p>
+                    <a className="btn" href={`happ://add/${subUrl}`}>Открыть в Happ</a>
+                    <div className="sub-link">
+                        <input className="input" ref={field} readOnly aria-label="Ссылка подписки" value={subUrl} onFocus={e=>e.target.select()} />
+                        <button className="btn sm alt" type="button" onClick={copy}>Копировать</button>
+                    </div>
+                    <p role="status">{message}</p>
+                    {qr==="error" ? <div role="alert">
+                        <p>Не удалось создать QR-код. Добавьте ссылку вручную или повторите попытку.</p>
+                        <button className="btn sm alt" type="button" onClick={()=>setRetry(r=>r+1)}>Повторить</button>
+                    </div> : qr && <img src={qr} alt="QR-код подписки" width={164} height={164} />}
+                    <small>Никому не передавайте ссылку и QR-код. Они дают доступ к вашей подписке.</small>
+                </> : <>
+                    <p>Войдите в личный кабинет или откройте Telegram-бота. В разделе «Подписка» скопируйте персональную ссылку. В Happ нажмите «+», выберите «Добавить подписку» и вставьте ссылку.</p>
+                    <Link className="btn" href="/dashboard">Открыть кабинет</Link>
+                    <Link className="setup-link" href="/login">Войти</Link>
+                </>}
+            </section>
+            <section>
+                <h2>3. Подключитесь</h2>
+                <p>В Happ выберите сервер и нажмите кнопку подключения.</p>
+                <details>
+                    <summary>Не получается подключиться?</summary>
+                    <p>Проверьте срок подписки и убедитесь, что ссылка скопирована полностью. Попробуйте другой сервер. Если это не помогло, <Link href="/dashboard">напишите в поддержку</Link>.</p>
+                    <p>Сбрасывайте устройства только при необходимости. После сброса придётся заново подключить каждое из них.</p>
+                </details>
             </section>
         </div>
     );

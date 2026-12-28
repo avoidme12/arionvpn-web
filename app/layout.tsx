@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import Starfield from "@/components/Starfield";
-import ScrollProgress from "@/components/ScrollProgress";
-import ScrollReveal from "@/components/ScrollReveal";
 import CookieNotice from "@/components/CookieNotice";
 import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SITE_KEYWORDS } from "@/lib/site";
 
@@ -16,7 +13,7 @@ const display = Space_Grotesk({
 
 const body = Inter({
     subsets: ["latin", "cyrillic"],
-    weight: ["400", "500", "600"],
+    weight: ["400", "500", "600", "700"],
     variable: "--font-body",
     display: "swap"
 });
@@ -89,7 +86,24 @@ export const viewport: Viewport = {
     colorScheme: "dark"
 };
 
-const LITE_SCRIPT = `(function(){try{var h=document.documentElement,n=navigator;if(sessionStorage.arionIntro)h.classList.add("seen");if((n.connection&&n.connection.saveData)||n.deviceMemory<=2||(n.hardwareConcurrency<=4&&matchMedia("(pointer:coarse)").matches)){h.classList.add("lite");window.__lite=1}}catch(e){}})();`;
+// Decide before first paint so the header and cookie notice never flash over the logo.
+const INTRO_SCRIPT = `(function(){
+    if (location.pathname !== "/" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try {
+        if (sessionStorage.getItem("arionIntro")) return;
+        sessionStorage.setItem("arionIntro","1");
+    } catch {}
+    document.documentElement.classList.add("show-intro");
+    var events = ["keydown","pointerdown","wheel","pagehide"];
+    function finish(){
+        document.documentElement.classList.remove("show-intro");
+        events.forEach(function(event){window.removeEventListener(event,finish)});
+    }
+    events.forEach(function(event){window.addEventListener(event,finish,{passive:true})});
+    setTimeout(finish,3400);
+})();`;
+
+const LITE_SCRIPT = `(function(){try{var h=document.documentElement,n=navigator;if((n.connection&&n.connection.saveData)||n.deviceMemory<=2||(n.hardwareConcurrency<=4&&matchMedia("(pointer:coarse)").matches)){h.classList.add("lite");window.__lite=1}}catch(e){}})();`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     const jsonLd = {
@@ -116,14 +130,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     return (
         <html lang="ru" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
             <body>
-                <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
+                <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT + INTRO_SCRIPT }} />
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
                 />
-                <Starfield />
-                <ScrollProgress />
-                <ScrollReveal />
                 {children}
                 <CookieNotice />
             </body>
