@@ -6,7 +6,7 @@ import ConnectClient from "./ConnectClient";
 export const metadata: Metadata = {
     title: "Как подключиться",
     description:
-        "Подключение ArionVPN за пару минут: установите Happ, добавьте ссылку подписки или отсканируйте QR-код и нажмите «Подключиться».",
+        "Подключение ArionVPN за пару минут: установите Happ (подойдут также v2rayTun, INCY и FlClashX), добавьте ссылку подписки или отсканируйте QR-код и нажмите «Подключиться».",
     alternates: { canonical: "/connect" }
 };
 

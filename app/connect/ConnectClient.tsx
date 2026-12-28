@@ -63,6 +63,11 @@ export default function ConnectClient({ subUrl = "" }: { subUrl?: string }) {
                         <a key={app.id} href={app.href} target="_blank" rel="noopener noreferrer">{app.label}</a>
                     )}
                 </details>
+                <details>
+                    <summary>Другие приложения</summary>
+                    <p>Кроме Happ подойдут <b>v2rayTun</b>, <b>INCY</b> и <b>FlClashX</b> — в них тоже работает привязка устройств. Clash-совместимые клиенты (Clash Verge, FlClash, Mihomo) получат YAML-конфиг.</p>
+                    <p>В v2rayNG, v2rayN, sing-box и Streisand привязка устройств не поддерживается: вместо конфигурации приложение покажет «Клиент не поддерживает привязку устройств». Установите Happ или <Link href="/dashboard">напишите в поддержку</Link> — для вашего аккаунта привязку отключат.</p>
+                </details>
             </section>
             <section>
                 <h2>{valid ? "2. Добавьте подписку" : "2. Получите ссылку подписки"}</h2>

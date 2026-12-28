@@ -653,6 +653,9 @@ export default function DashboardClient() {
                             ) : (
                                 <p className="muted" style={{ fontSize: 14 }}>Подключённых устройств пока не видно.</p>
                             )}
+                            <p className="muted" style={{ fontSize: 13 }}>
+                                Привязка устройств работает в Happ, v2rayTun, INCY и FlClashX. Если ваш клиент её не поддерживает (v2rayNG, v2rayN, sing-box, Streisand) — <Link href="#support">напишите в поддержку</Link>, привязку отключим.
+                            </p>
                             {sub.devices.length > 0 ? (
                                 <div className="row-actions">
                                     <button type="button" className="btn sm alt" onClick={resetDevices}>Сбросить все устройства</button>
@@ -723,7 +726,7 @@ export default function DashboardClient() {
                             ) : null}
                         </section>
 
-                        <section className="card glass-card">
+                        <section className="card glass-card" id="support">
                             <div className="card-head">
                                 <div>
                                     <h2>Поддержка</h2>
